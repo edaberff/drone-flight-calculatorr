@@ -1,0 +1,412 @@
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Drone Uçuş Performansı ve Görev Analiz Sistemi</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+
+:root{
+    --bg:#0f172a;
+    --card:#1e293b;
+    --text:white;
+    --accent:#38bdf8;
+}
+
+.light{
+    --bg:#f1f5f9;
+    --card:#ffffff;
+    --text:#111827;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    transition:0.3s;
+    padding:30px;
+}
+
+.container{
+    background:var(--card);
+    border-radius:20px;
+    padding:30px;
+    max-width:1200px;
+    margin:auto;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+.header{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.header i{
+    font-size:42px;
+    color:var(--accent);
+    margin-bottom:10px;
+}
+
+.header h1{
+    font-size:32px;
+    margin-bottom:10px;
+}
+
+.header p{
+    color:var(--accent);
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.input-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.input-group label{
+    margin-bottom:8px;
+    font-weight:600;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:#334155;
+    color:white;
+}
+
+.light input,
+.light select{
+    background:#e2e8f0;
+    color:black;
+}
+
+.error{
+    color:#ef4444;
+    font-size:12px;
+    display:none;
+    margin-top:5px;
+}
+
+.full-width{
+    grid-column:1 / span 2;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(
+    45deg,
+    #38bdf8,
+    #0ea5e9
+    );
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+.toggle{
+    position:fixed;
+    top:20px;
+    right:20px;
+    font-size:22px;
+    cursor:pointer;
+}
+
+@media(max-width:900px){
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+    .full-width{
+        grid-column:auto;
+    }
+
+    .header h1{
+        font-size:24px;
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<i class="fa-solid fa-moon toggle" onclick="toggleMode()"></i>
+
+<div class="container">
+
+<div class="header">
+
+<i class="fa-solid fa-fan fa-spin"></i>
+
+<h1>Drone Uçuş Performansı ve Görev Analiz Sistemi</h1>
+
+<p>
+Güvenli Uçuş • Doğru Hesaplama • Görev Analizi
+</p>
+
+</div>
+
+<div class="form-grid">
+
+<div class="input-group">
+<label>Motor Sayısı</label>
+<input id="motor" placeholder="Örn: 4">
+<div class="error" id="e1">Geçerli sayı girin</div>
+</div>
+
+<div class="input-group">
+<label>Drone Ağırlığı (kg)</label>
+<input id="weight" placeholder="Örn: 2.5">
+<div class="error" id="e6">Geçerli sayı girin</div>
+</div>
+
+<div class="input-group">
+<label>Motor Akımı (A)</label>
+<input id="current" placeholder="Örn: 20">
+<div class="error" id="e2">Geçerli sayı girin</div>
+</div>
+
+<div class="input-group">
+<label>Payload / Faydalı Yük (kg)</label>
+<input id="payload" placeholder="Örn: 0.5">
+<div class="error" id="e7">Geçerli sayı girin</div>
+</div>
+
+<div class="input-group">
+<label>Batarya Kapasitesi (mAh)</label>
+<input id="battery" placeholder="Örn: 5000">
+<div class="error" id="e3">Geçerli sayı girin</div>
+</div>
+
+<div class="input-group">
+<label>MTOW (kg)</label>
+<input id="mtow" placeholder="Örn: 4">
+<div class="error" id="e8">Geçerli sayı girin</div>
+</div>
+
+<div class="input-group">
+<label>Batarya Tipi</label>
+
+<select id="batteryType">
+
+<option value="11.1">
+3S LiPo (11.1V)
+</option>
+
+<option value="14.8" selected>
+4S LiPo (14.8V)
+</option>
+
+<option value="22.2">
+6S LiPo (22.2V)
+</option>
+
+</select>
+
+</div>
+
+<div class="input-group">
+<label>Rüzgar Hızı (m/s)</label>
+<input id="wind" placeholder="Örn: 3">
+<div class="error" id="e9">Geçerli sayı girin</div>
+</div>
+
+<div class="input-group">
+<label>Voltaj (V)</label>
+<input id="voltage">
+<div class="error" id="e4">Geçerli sayı girin</div>
+</div>
+
+<div class="input-group">
+<label>Pervane Verimi (%)</label>
+<input id="efficiency" placeholder="Örn: 85">
+<div class="error" id="e10">Geçerli sayı girin</div>
+</div>
+
+<div class="input-group">
+<label>Hız (m/s)</label>
+<input id="speed" placeholder="Örn: 15">
+<div class="error" id="e5">Geçerli sayı girin</div>
+</div>
+
+<div class="full-width">
+
+<button onclick="goResult()">
+
+<i class="fa-solid fa-calculator"></i>
+
+Hesapla ve Analiz Et
+
+</button>
+
+</div>
+
+</div>
+<script>
+
+window.addEventListener('load', () => {
+
+    if(localStorage.getItem("theme") === "light"){
+        document.body.classList.add("light");
+    }
+
+    document.getElementById("voltage").value =
+    document.getElementById("batteryType").value;
+
+});
+
+function toggleMode(){
+
+    document.body.classList.toggle("light");
+
+    localStorage.setItem(
+        "theme",
+        document.body.classList.contains("light")
+        ? "light"
+        : "dark"
+    );
+
+}
+
+document.getElementById("batteryType")
+.addEventListener("change", function(){
+
+    document.getElementById("voltage").value =
+    this.value;
+
+});
+
+function validate(id,errorId){
+
+    let val =
+    document.getElementById(id).value;
+
+    let err =
+    document.getElementById(errorId);
+
+    if(val === "" || isNaN(val) || val <= 0){
+
+        err.style.display = "block";
+
+        return false;
+
+    }
+
+    err.style.display = "none";
+
+    return true;
+
+}
+
+function goResult(){
+
+    if(
+
+        !(
+            validate("motor","e1") &&
+            validate("current","e2") &&
+            validate("battery","e3") &&
+            validate("voltage","e4") &&
+            validate("speed","e5") &&
+            validate("weight","e6") &&
+            validate("payload","e7") &&
+            validate("mtow","e8") &&
+            validate("wind","e9") &&
+            validate("efficiency","e10")
+        )
+
+    ){
+        return;
+    }
+
+    localStorage.setItem(
+        "motor",
+        document.getElementById("motor").value
+    );
+
+    localStorage.setItem(
+        "current",
+        document.getElementById("current").value
+    );
+
+    localStorage.setItem(
+        "battery",
+        document.getElementById("battery").value
+    );
+
+    localStorage.setItem(
+        "voltage",
+        document.getElementById("voltage").value
+    );
+
+    localStorage.setItem(
+        "speed",
+        document.getElementById("speed").value
+    );
+
+    localStorage.setItem(
+        "weight",
+        document.getElementById("weight").value
+    );
+
+    localStorage.setItem(
+        "payload",
+        document.getElementById("payload").value
+    );
+
+    localStorage.setItem(
+        "mtow",
+        document.getElementById("mtow").value
+    );
+
+    localStorage.setItem(
+        "wind",
+        document.getElementById("wind").value
+    );
+
+    localStorage.setItem(
+        "efficiency",
+        document.getElementById("efficiency").value
+    );
+
+    localStorage.setItem(
+        "batteryType",
+        document.getElementById("batteryType").value
+    );
+
+    window.location.href =
+    "result.html";
+
+}
+
+</script>
+</div>
+
+</body>
+</html>
